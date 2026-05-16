@@ -1,0 +1,49 @@
+name: Deploy to GitHub Pages
+
+on:
+  schedule:
+    - cron: '55 2 * * 2'  # Tuesday 2:55 AM (matches existing cron)
+  workflow_dispatch:        # Allow manual trigger from Actions tab
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  scrape-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run lottery scraper
+        run: python main.py --quiet
+
+      - name: Prepare deploy artifact
+        run: |
+          mkdir -p _site
+          cp lottery_analysis.html _site/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
