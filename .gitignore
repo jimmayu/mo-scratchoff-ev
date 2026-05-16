@@ -40,6 +40,9 @@ lottery_analysis.html
 .DS_Store
 Thumbs.db
 
+# Linter cache
+.ruff_cache/
+
 # Environment
 .env
 .env.local

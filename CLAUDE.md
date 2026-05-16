@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Missouri Lottery Scratch-Off Expected Value Analyzer**
+**Missouri Lottery Scratch-Off Expected Value Analyzer** (`mo-scratchoff-ev`)
 
 A Python-based web scraper that analyzes Missouri Lottery scratch-off games to calculate Expected Value (EV) and identify statistically profitable games. Generates static HTML reports suitable for nginx deployment.
 
@@ -12,32 +12,35 @@ A Python-based web scraper that analyzes Missouri Lottery scratch-off games to c
 
 The project follows a modular pipeline architecture:
 
-1. **Data Collection**: `LotteryScraper` crawls missourilottery.com/scratchers-list.do to find game URLs, then scrapes individual game pages using BeautifulSoup4
+1. **Data Collection**: `LotteryScraper` scrapes individual game pages from molottery.com using `requests` + `BeautifulSoup4`, iterating over a pre-populated list of known active game IDs
 2. **Data Processing**: `DataProcessor` calculates expected value using probability theory (total_tickets = winning_tickets / probability)
-3. **Report Generation**: `HtmlGenerator` creates sortable HTML tables using Jinja2 templates
+3. **Report Generation**: `HtmlGenerator` creates sortable HTML reports using Jinja2 templates with Pico CSS v2 styling
 
 #### Key Data Flow
 ```
 scrape_games_list() → scrape_game_details() → process_games() → generate_report()
      ↓                        ↓                        ↓                    ↓
-URLs of games → LotteryGame objects → EV calculations → HTML table with sortable columns
+Known game IDs → LotteryGame objects → EV calculations → HTML table with sortable columns
 ```
 
 ### Common Commands
 
 #### Core Execution
 ```bash
-# Full analysis (scrapes all available games from browse API, calculates EV, generates HTML report)
+# Using the project venv
+venv/bin/python main.py
+
+# Full analysis (scrapes ~85 active games, calculates EV, generates HTML report)
 python main.py
 
-# Test mode (limits to 3 games for validation/testing)
+# Test mode (limits to 5 games for quick validation)
 python main.py --test
 
-# Full output with debug logging (shows all scraped data)
+# Full output with debug logging
 python main.py --verbose
 
-# Custom output location (nginx-compatible static files)
-python main.py --output /var/www/html/lottery-analysis.html --quiet
+# Custom output location
+python main.py --output /path/to/report.html --quiet
 ```
 
 #### Installation & Setup
@@ -67,21 +70,22 @@ Games with expected_value > ticket_price are statistically profitable.
 
 #### Key Modules
 - **main.py**: CLI interface with argparse (test/verbose/quiet/output options)
-- **scraper/lottery_scraper.py**: Web scraping engine with retry logic
-- **scraper/data_processor.py**: EV calculation pipeline using pandas for aggregations
+- **scraper/lottery_scraper.py**: Web scraping engine with retry logic, pre-populated game ID list (85 games)
+- **scraper/data_processor.py**: EV calculation pipeline
 - **scraper/html_generator.py**: Jinja2 ReportEngine with sortable table JS
 - **config.py**: Global settings (timeouts, delays, thresholds)
+- **run_daily_scrapers.sh**: Production cron script for automated weekly runs
 
 #### URL Patterns & Scraping
-- Primary: Browse API queries to `https://www.molottery.com/games/browse.do` with pagination (pageNumber, maximumRowCount parameters)
+- Game list: Pre-populated list of 85 known game IDs (no dynamic list scraping needed)
 - Individual games: `https://www.molottery.com/scratchers.do?method=d&game={id}`
-- Desired but not implemented: Selenium-based scraping of `https://www.molottery.com/scratchers-list.do` for dynamic content (requires Chrome browser)
-- Currently finds ~11 games from browse API (vs ~80 expected - pagination may be limited by API)
+- Extraction: BeautifulSoup4 with `html.parser` (not `lxml`)
+- No Selenium or browser automation required
 
 ### Development Patterns
 
 #### Configuration Override
-Use ScraperConfig() or OutputConfig() dataclasses to modify behavior:
+Use `ScraperConfig()` or `OutputConfig()` dataclasses to modify behavior:
 ```python
 scraper_config = ScraperConfig(delay_between_requests=0.1, max_retries=1)  # For testing
 scraper = LotteryScraper(scraper_config)
@@ -93,14 +97,20 @@ scraper = LotteryScraper(scraper_config)
 - Warnings logged for unrealistic calculations
 
 #### Template System
-HTML outputs use Jinja2 templates from `templates/` directory. Modify `base.html` for layout changes, CSS for styling. Data passed as: `{games: List[LotteryGame], summary_stats: Dict}`
+HTML outputs use Jinja2 templates from `templates/` directory. Modify `base.html` for layout, `styles.css` for custom styling (gradient background, profit/loss badges). Data passed as: `{games: List[LotteryGame], summary_stats: Dict}`
 
 ### Nginx Deployment
 
-For static web hosting:
+For static web hosting with Docker:
 ```nginx
-location /lottery-analysis {
-    alias /path/to/molottery_v2/lottery_analysis.html;
+location /lottery {
+    alias /usr/share/nginx/html/lottery/index.html;
 }
 ```
-Run weekly via cron: `0 2 * * 0 cd /path/to/molottery_v2 && python main.py --quiet`
+
+Run weekly via cron (Tuesdays at 2:55 AM):
+```
+55 2 * * 2 /path/to/mo-scratchoff-ev/run_daily_scrapers.sh
+```
+
+The script activates the project venv, runs the full analysis, and copies the report to the nginx web root.

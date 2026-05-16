@@ -2,6 +2,8 @@
 
 A Python-based tool that scrapes Missouri Lottery scratch-off games, calculates expected value (EV) for each game, and generates a sortable HTML report. Designed for nginx deployment and automated weekly execution via cron.
 
+**Live site**: [rosick.com/lottery](https://rosick.com/lottery)
+
 ## Features
 
 - Scrapes all active Missouri Lottery scratch-off games (~85 games)
@@ -71,6 +73,8 @@ python main.py --test --verbose
 ├── main.py                        # CLI entry point
 ├── config.py                      # Global settings
 ├── requirements.txt
+├── pyproject.toml                 # Project metadata and build config
+├── run_daily_scrapers.sh          # Production cron script
 ├── scraper/
 │   ├── lottery_scraper.py         # Web scraping engine
 │   ├── data_processor.py          # EV calculation pipeline
@@ -82,19 +86,33 @@ python main.py --test --verbose
 └── README.md
 ```
 
-## Deployment (nginx)
+## Deployment
 
-```nginx
-location /lottery {
-    alias /path/to/lottery_analysis.html;
-}
+This project is deployed using Docker nginx and automated via cron.
+
+### nginx (Docker)
+
+The nginx container mounts a host directory to serve static files:
+
+```bash
+docker run -d \
+  --name nginx-rosick.com \
+  -v /path/to/html:/usr/share/nginx/html \
+  -v /path/to/nginx.conf:/etc/nginx/nginx.conf \
+  nginx:latest
 ```
 
-Automate with cron (weekly update):
+The report is served at the `/lottery` endpoint via `index.html`.
+
+### Cron (Weekly)
+
+Runs every Tuesday at 2:55 AM using the provided script:
 
 ```
-0 2 * * 0 cd /path/to/molottery_v2 && python main.py --quiet
+55 2 * * 2 /path/to/mo-scratchoff-ev/run_daily_scrapers.sh
 ```
+
+The script activates the project's virtual environment, runs the full analysis, and copies the output to the nginx web root.
 
 ## License
 
