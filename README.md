@@ -1,6 +1,10 @@
 # Missouri Lottery Scratch-Off Expected Value Analyzer
 
-A Python-based tool that scrapes Missouri Lottery scratch-off games, calculates expected value (EV) for each game, and generates a sortable HTML report. Designed for nginx deployment and automated weekly execution via cron.
+[![Deploy to GitHub Pages](https://github.com/jimmayu/mo-scratchoff-ev/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/jimmayu/mo-scratchoff-ev/actions/workflows/deploy-pages.yml)
+[![CI](https://github.com/jimmayu/mo-scratchoff-ev/actions/workflows/ci.yml/badge.svg)](https://github.com/jimmayu/mo-scratchoff-ev/actions/workflows/ci.yml)
+
+A Python-based tool that scrapes Missouri Lottery scratch-off games, calculates expected value (EV) for each game, and generates a sortable HTML report.  
+**Live report:** [jimmayu.github.io/mo-scratchoff-ev](https://jimmayu.github.io/mo-scratchoff-ev/)
 
 ## Features
 
@@ -86,31 +90,35 @@ python main.py --test --verbose
 
 ## Deployment
 
-This project is deployed using Docker nginx and automated via cron.
+### GitHub Actions + Pages (Primary)
 
-### nginx (Docker)
+The report is automatically generated and deployed every Tuesday at 2:55 AM (and on every `main` branch push) via GitHub Actions:
 
-The nginx container mounts a host directory to serve static files:
+1. The `deploy-pages.yml` workflow runs the scraper
+2. Generates `lottery_analysis.html` and deploys it as the Pages site
+3. Live at **[jimmayu.github.io/mo-scratchoff-ev](https://jimmayu.github.io/mo-scratchoff-ev/)**
+
+You can also trigger a manual run from the [Actions tab](https://github.com/jimmayu/mo-scratchoff-ev/actions/workflows/deploy-pages.yml).
+
+### Local nginx (Fallback)
+
+For local testing or self-hosted deployment:
 
 ```bash
 docker run -d \
   --name nginx-lottery \
   -v /path/to/html:/usr/share/nginx/html \
-  -v /path/to/nginx.conf:/etc/nginx/nginx.conf \
   nginx:latest
 ```
 
-The report is served at the `/lottery` endpoint via `index.html`.
+Then run the scraper and copy the output:
 
-### Cron (Weekly)
-
-Runs every Tuesday at 2:55 AM using the provided script:
-
-```
-55 2 * * 2 /path/to/mo-scratchoff-ev/run_daily_scrapers.sh
+```bash
+python main.py --quiet
+cp lottery_analysis.html /path/to/html/index.html
 ```
 
-The script activates the project's virtual environment, runs the full analysis, and copies the output to the nginx web root.
+The `run_daily_scrapers.sh` script automates this for cron-based setups.
 
 ## License
 
