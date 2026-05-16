@@ -1,0 +1,87 @@
+/* Custom overrides on top of Pico CSS v2 */
+
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+
+/* Summary stat boxes */
+.stat-box {
+    text-align: center;
+    padding: 0.5rem;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--pico-primary);
+    margin-bottom: 0.25rem;
+    line-height: 1.2;
+}
+
+.stat-label {
+    color: var(--pico-muted-color);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Profit/loss text coloring */
+.profitable {
+    color: #2e7d32;
+    font-weight: 600;
+}
+
+.unprofitable {
+    color: #c62828;
+    font-weight: 600;
+}
+
+/* Profitable table row highlight */
+.profitable-row {
+    border-left: 4px solid #4caf50;
+}
+
+/* Game links */
+.game-link {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.game-link:hover {
+    text-decoration: underline;
+}
+
+/* Profit indicator badges */
+.profit-indicator {
+    font-weight: 700;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    display: inline-block;
+    color: #fff;
+    letter-spacing: 0.5px;
+}
+
+.profit-indicator.profitable {
+    background: #4caf50;
+}
+
+.profit-indicator.unprofitable {
+    background: #f44336;
+}
+
+/* Last updated footer */
+.last-updated {
+    text-align: center;
+    color: var(--pico-muted-color);
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--pico-muted-border-color, #e9ecef);
+}
+
+.last-updated p {
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+}

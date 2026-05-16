@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missouri Lottery Scratch-Off Expected Value Analysis</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <style>{{ styles }}</style>
+</head>
+<body>
+    <main class="container">
+        <h1>Missouri Lottery Scratch-Off Expected Value Analysis</h1>
+
+        <!-- Summary Statistics -->
+        <article>
+            <h2>Summary</h2>
+            <div class="grid">
+                <div class="stat-box">
+                    <div class="stat-value">{{ games_with_data }}</div>
+                    <div class="stat-label">Games Analyzed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">{{ profitable_count }}</div>
+                    <div class="stat-label">Profitable Games</div>
+                </div>
+                {% if summary_stats.average_ev %}
+                <div class="stat-box">
+                    <div class="stat-value">{{ summary_stats.average_ev|currency }}</div>
+                    <div class="stat-label">Average Expected Value</div>
+                </div>
+                {% endif %}
+                {% if profitable_count > 0 %}
+                <div class="stat-box">
+                    <div class="stat-value">{{ (profitable_count / games_with_data * 100)|round|int }}%</div>
+                    <div class="stat-label">Profitable Rate</div>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+
+        {% if profitable_games %}
+        <h2>Profitable Games (EV > Ticket Price)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Game Name</th>
+                    <th>Ticket Price</th>
+                    <th>Overall Odds</th>
+                    <th>Remaining Winning Tickets</th>
+                    <th>Total Tickets Printed</th>
+                    <th>Remaining Tickets</th>
+                    <th>Expected Value</th>
+                    <th>% Profit</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for game in profitable_games %}
+                <tr class="profitable-row">
+                    <td><a href="{{ game.game_url }}" class="game-link" target="_blank">{{ game.name }}</a></td>
+                    <td>{{ game.ticket_price|ticket_price }}</td>
+                    <td>{{ game.overall_odds or "N/A" }}</td>
+                    <td>{{ game.remaining_winning_tickets|number or "N/A" }}</td>
+                    <td>{{ game.total_tickets_printed|number or "N/A" }}</td>
+                    <td>{{ game.remaining_tickets|number or "N/A" }}</td>
+                    <td class="profitable">{{ game.expected_value|currency }}</td>
+                    <td class="profitable">{{ game.percentage_profit|percentage }}</td>
+                    <td><span class="profit-indicator profitable">Profitable</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+        {% if unprofitable_games %}
+        <h2>Money-Losing Games (EV &lt; Ticket Price)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Game Name</th>
+                    <th>Ticket Price</th>
+                    <th>Overall Odds</th>
+                    <th>Remaining Winning Tickets</th>
+                    <th>Total Tickets Printed</th>
+                    <th>Remaining Tickets</th>
+                    <th>Expected Value</th>
+                    <th>% Profit</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for game in unprofitable_games %}
+                <tr>
+                    <td><a href="{{ game.game_url }}" class="game-link" target="_blank">{{ game.name }}</a></td>
+                    <td>{{ game.ticket_price|ticket_price }}</td>
+                    <td>{{ game.overall_odds or "N/A" }}</td>
+                    <td>{{ game.remaining_winning_tickets|number or "N/A" }}</td>
+                    <td>{{ game.total_tickets_printed|number or "N/A" }}</td>
+                    <td>{{ game.remaining_tickets|number or "N/A" }}</td>
+                    <td class="unprofitable">{{ game.expected_value|currency }}</td>
+                    <td class="unprofitable">{{ game.percentage_profit|percentage }}</td>
+                    <td><span class="profit-indicator unprofitable">Not Profitable</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+        <!-- Games without sufficient data -->
+        {% set games_without_data = total_games - games_with_data %}
+        {% if games_without_data > 0 %}
+        <h2>Games Without Complete Data</h2>
+        <p>{{ games_without_data }} games were found but could not be analyzed due to missing data (odds not available, etc.).</p>
+        {% endif %}
+
+        <div class="last-updated">
+            <p>Last updated: {{ generated_at }}</p>
+            <p>Data source: <a href="https://www.molottery.com/scratchers-list.do" target="_blank">Missouri Lottery Official Website</a></p>
+            <p><em>Expected Value (EV) shows the expected dollar return from buying a ticket. Values above the ticket price indicate profitable games.</em></p>
+        </div>
+    </main>
+</body>
+</html>
