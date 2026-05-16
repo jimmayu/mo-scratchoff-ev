@@ -114,3 +114,41 @@ Run weekly via cron (Tuesdays at 2:55 AM):
 ```
 
 The script activates the project venv, runs the full analysis, and copies the report to the nginx web root.
+
+## Current Repository State
+
+This section is updated by the AI during development sessions for continuity.
+
+### Git History (as of last session)
+- 4 commits on `main`, clean working tree
+- Author: `jimmayu <jimmayu@users.noreply.github.com>`
+- 22 tracked files
+
+### Commands to Resume
+```bash
+# Run full analysis
+venv/bin/python main.py
+
+# Run tests
+python -m pytest tests/ -v
+
+# Lint check
+python3 -m ruff check .
+
+# Format
+python3 -m ruff format .
+
+# Production cron trigger
+./run_daily_scrapers.sh
+```
+
+### Active Production Setup
+- **Host**: Docker nginx on local server
+- **URL**: https://rosick.com/lottery
+- **Cron**: Tuesdays 2:55 AM via crontab
+- **Script**: `/mnt/data/docker/code-server/project/mo-scratchoff-ev/run_daily_scrapers.sh`
+
+### Known Limitations
+- Game IDs are pre-populated (list may need updating when Missouri Lottery adds/removes games)
+- Expired games (19 of 85) lack prize tables and return no EV
+- Rate limiting: 1s delay between requests, ~90s for full scrape
