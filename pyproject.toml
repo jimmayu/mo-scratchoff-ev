@@ -16,7 +16,6 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://rosick.com/lottery"
 Source = "https://github.com/jimmayu/mo-scratchoff-ev"
 
 [tool.setuptools.packages.find]

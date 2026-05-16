@@ -144,9 +144,8 @@ python3 -m ruff format .
 
 ### Active Production Setup
 - **Host**: Docker nginx on local server
-- **URL**: https://rosick.com/lottery
 - **Cron**: Tuesdays 2:55 AM via crontab
-- **Script**: `/mnt/data/docker/code-server/project/mo-scratchoff-ev/run_daily_scrapers.sh`
+- **Script**: `run_daily_scrapers.sh`
 
 ### Known Limitations
 - Game IDs are pre-populated (list may need updating when Missouri Lottery adds/removes games)

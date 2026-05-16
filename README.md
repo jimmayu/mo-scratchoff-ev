@@ -2,8 +2,6 @@
 
 A Python-based tool that scrapes Missouri Lottery scratch-off games, calculates expected value (EV) for each game, and generates a sortable HTML report. Designed for nginx deployment and automated weekly execution via cron.
 
-**Live site**: [rosick.com/lottery](https://rosick.com/lottery)
-
 ## Features
 
 - Scrapes all active Missouri Lottery scratch-off games (~85 games)
@@ -96,7 +94,7 @@ The nginx container mounts a host directory to serve static files:
 
 ```bash
 docker run -d \
-  --name nginx-rosick.com \
+  --name nginx-lottery \
   -v /path/to/html:/usr/share/nginx/html \
   -v /path/to/nginx.conf:/etc/nginx/nginx.conf \
   nginx:latest

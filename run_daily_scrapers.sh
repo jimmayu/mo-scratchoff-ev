@@ -1,7 +1,7 @@
 #!/bin/bash
 
-PROJECT_DIR="/mnt/data/docker/code-server/project/mo-scratchoff-ev"
-OUTPUT_DIR="/mnt/data/docker/nginx_rosick.com/html/lottery"
+PROJECT_DIR="/path/to/mo-scratchoff-ev"
+OUTPUT_DIR="/path/to/nginx/html/lottery"
 
 cd "$PROJECT_DIR" || exit 1
 
