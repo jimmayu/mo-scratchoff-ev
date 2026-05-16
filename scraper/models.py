@@ -1,13 +1,15 @@
 """
 Data models for Missouri Lottery Scratch-Off games
 """
+
 from dataclasses import dataclass
-from typing import Optional, Dict, Any
+from typing import Optional
 
 
 @dataclass
 class LotteryGame:
     """Represents a single scratch-off lottery game with all collected data."""
+
     game_id: str
     name: str
     game_url: str
@@ -36,6 +38,7 @@ class LotteryGame:
 @dataclass
 class ScraperConfig:
     """Configuration for the web scraper."""
+
     base_url: str = "https://www.molottery.com"
     games_list_url: str = "https://www.molottery.com/scratchers-list.do"
     user_agent: str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
@@ -48,6 +51,7 @@ class ScraperConfig:
 @dataclass
 class OutputConfig:
     """Configuration for HTML output generation."""
+
     output_file: str = "lottery_analysis.html"
     template_file: str = "templates/base.html"
     css_file: str = "templates/styles.css"

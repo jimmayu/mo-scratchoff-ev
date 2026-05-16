@@ -6,7 +6,6 @@ import time
 import logging
 import re
 from typing import List, Optional
-from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 from .models import LotteryGame, ScraperConfig
@@ -233,8 +232,13 @@ class LotteryScraper:
         6. Last resort: derive from game ID
         """
         invalid_names = {
-            "search", "top line", "scratchers", "home", "",
-            "game details", "missouri lottery"
+            "search",
+            "top line",
+            "scratchers",
+            "home",
+            "",
+            "game details",
+            "missouri lottery",
         }
 
         text = soup.get_text()
@@ -246,7 +250,9 @@ class LotteryScraper:
             if line.startswith("# ") and len(line) > 2:
                 potential_name = line[2:].strip()
                 if potential_name.lower() not in invalid_names:
-                    logger.debug(f"Found game name from '# ' prefix: '{potential_name}'")
+                    logger.debug(
+                        f"Found game name from '# ' prefix: '{potential_name}'"
+                    )
                     return potential_name
 
         # Strategy 2: Find the line before "Game #"
@@ -362,7 +368,9 @@ class LotteryScraper:
                     total_value += prize_value * (remaining_tickets or 0)
 
         game.total_winning_tickets = total_winning if total_winning > 0 else None
-        game.remaining_winning_tickets = remaining_winning if remaining_winning > 0 else None
+        game.remaining_winning_tickets = (
+            remaining_winning if remaining_winning > 0 else None
+        )
         game.remaining_prize_value = total_value if total_value > 0 else None
 
     def _parse_price(self, text: str) -> Optional[float]:

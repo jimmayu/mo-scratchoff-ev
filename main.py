@@ -14,11 +14,11 @@ Usage:
 For cron execution, add to crontab:
     0 2 * * 0 /path/to/main.py --quiet  # Run weekly at 2 AM Sunday
 """
+
 import argparse
 import logging
 import sys
 from pathlib import Path
-from typing import Optional
 
 # Add scraper package to path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -40,48 +40,38 @@ def setup_logging(verbose: bool = False, quiet: bool = False):
 
     logging.basicConfig(
         level=level,
-        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-        datefmt='%Y-%m-%d %H:%M:%S'
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
     )
 
 
 def main():
     """Main execution function."""
     parser = argparse.ArgumentParser(
-        description='Missouri Lottery Scratch-Off Expected Value Analyzer',
+        description="Missouri Lottery Scratch-Off Expected Value Analyzer",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=__doc__
+        epilog=__doc__,
     )
 
     parser.add_argument(
-        '--test',
-        action='store_true',
-        help='Run in test mode with limited games for validation'
+        "--test",
+        action="store_true",
+        help="Run in test mode with limited games for validation",
     )
 
     parser.add_argument(
-        '--output', '-o',
+        "--output",
+        "-o",
         type=str,
-        help='Output HTML file path (default: lottery_analysis.html)'
+        help="Output HTML file path (default: lottery_analysis.html)",
     )
 
     parser.add_argument(
-        '--template-dir', '-t',
-        type=str,
-        default='templates',
-        help='Template directory path (default: templates)'
+        "--verbose", "-v", action="store_true", help="Enable verbose logging"
     )
 
     parser.add_argument(
-        '--verbose', '-v',
-        action='store_true',
-        help='Enable verbose logging'
-    )
-
-    parser.add_argument(
-        '--quiet', '-q',
-        action='store_true',
-        help='Suppress all output except errors'
+        "--quiet", "-q", action="store_true", help="Suppress all output except errors"
     )
 
     args = parser.parse_args()
@@ -100,7 +90,9 @@ def main():
             # Reduce delays and retries for testing
             scraper_config.delay_between_requests = 0.1
             scraper_config.max_retries = 1
-            scraper_config.max_games = 5  # Limit to avoid hammering the site during testing
+            scraper_config.max_games = (
+                5  # Limit to avoid hammering the site during testing
+            )
 
         scraper = LotteryScraper(scraper_config)
         processor = DataProcessor()
@@ -109,7 +101,7 @@ def main():
         if args.output:
             output_config.output_file = args.output
 
-        generator = HtmlGenerator(args.template_dir, output_config)
+        generator = HtmlGenerator(config=output_config)
 
         # Scrape game data
         logger.info("Beginning web scraping")
@@ -136,7 +128,9 @@ def main():
         logger.info("Analysis complete!")
         logger.info(f"Report saved to: {output_path}")
         logger.info(f"Analyzed {len(processed_games)} games")
-        logger.info(f"Found {sum(1 for g in processed_games if g.is_profitable)} profitable games")
+        logger.info(
+            f"Found {sum(1 for g in processed_games if g.is_profitable)} profitable games"
+        )
 
         if not args.quiet:
             print(f"Report generated: {output_path}")
@@ -150,9 +144,10 @@ def main():
         logger.error(f"Analysis failed: {e}")
         if args.verbose:
             import traceback
+
             traceback.print_exc()
         return 1
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     sys.exit(main())

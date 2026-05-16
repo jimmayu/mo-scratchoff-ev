@@ -1,6 +1,7 @@
 """
 HTML generator for Missouri Lottery analysis report
 """
+
 import logging
 from typing import List, Optional
 from pathlib import Path
@@ -13,25 +14,29 @@ logger = logging.getLogger(__name__)
 class HtmlGenerator:
     """Generates HTML report from processed lottery data."""
 
-    def __init__(self, template_dir: str = "templates", config: Optional[OutputConfig] = None):
+    def __init__(
+        self, template_dir: str = "templates", config: Optional[OutputConfig] = None
+    ):
         self.template_dir = Path(template_dir)
         self.config = config or OutputConfig()
 
         # Set up Jinja2 environment
         self.env = Environment(
             loader=FileSystemLoader(str(self.template_dir)),
-            autoescape=select_autoescape(['html', 'xml']),
+            autoescape=select_autoescape(["html", "xml"]),
             trim_blocks=True,
-            lstrip_blocks=True
+            lstrip_blocks=True,
         )
 
         # Custom filters
-        self.env.filters['currency'] = self._format_currency
-        self.env.filters['ticket_price'] = self._format_ticket_price
-        self.env.filters['percentage'] = self._format_percentage
-        self.env.filters['number'] = self._format_number
+        self.env.filters["currency"] = self._format_currency
+        self.env.filters["ticket_price"] = self._format_ticket_price
+        self.env.filters["percentage"] = self._format_percentage
+        self.env.filters["number"] = self._format_number
 
-    def generate_report(self, games: List[LotteryGame], summary_stats: dict = None) -> str:
+    def generate_report(
+        self, games: List[LotteryGame], summary_stats: dict = None
+    ) -> str:
         """
         Generate HTML report from games data.
 
@@ -51,7 +56,7 @@ class HtmlGenerator:
             sorted_games = sorted(
                 [g for g in games if g.expected_value is not None],
                 key=lambda x: x.expected_value,
-                reverse=True
+                reverse=True,
             )
 
             # Separate profitable from non-profitable games
@@ -60,15 +65,15 @@ class HtmlGenerator:
 
             # Prepare template context
             context = {
-                'profitable_games': profitable_games,
-                'unprofitable_games': unprofitable_games,
-                'all_games': sorted_games,
-                'summary_stats': summary_stats or {},
-                'total_games': len(games),
-                'games_with_data': len(sorted_games),
-                'profitable_count': len(profitable_games),
-                'generated_at': self._get_current_datetime(),
-                'styles': self._load_css()
+                "profitable_games": profitable_games,
+                "unprofitable_games": unprofitable_games,
+                "all_games": sorted_games,
+                "summary_stats": summary_stats or {},
+                "total_games": len(games),
+                "games_with_data": len(sorted_games),
+                "profitable_count": len(profitable_games),
+                "generated_at": self._get_current_datetime(),
+                "styles": self._load_css(),
             }
 
             html_content = template.render(**context)
@@ -87,7 +92,7 @@ class HtmlGenerator:
             # Ensure output directory exists
             output_path.parent.mkdir(parents=True, exist_ok=True)
 
-            with open(output_path, 'w', encoding='utf-8') as f:
+            with open(output_path, "w", encoding="utf-8") as f:
                 f.write(html_content)
 
             logger.info(f"HTML report saved to {output_path}")
@@ -101,7 +106,7 @@ class HtmlGenerator:
         """Load CSS content for inline styling."""
         css_path = self.template_dir / "styles.css"
         try:
-            with open(css_path, 'r', encoding='utf-8') as f:
+            with open(css_path, "r", encoding="utf-8") as f:
                 return f.read()
         except FileNotFoundError:
             logger.warning(f"CSS file not found at {css_path}, using default styles")
@@ -162,4 +167,5 @@ class HtmlGenerator:
     def _get_current_datetime(self) -> str:
         """Get current datetime formatted for display."""
         from datetime import datetime
+
         return datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")

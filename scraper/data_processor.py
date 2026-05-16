@@ -1,6 +1,7 @@
 """
 Data processor for Missouri Lottery Expected Value calculations
 """
+
 import logging
 from typing import List, Optional
 from datetime import datetime
@@ -84,7 +85,9 @@ class DataProcessor:
 
             # Sanity check - total tickets should be reasonable
             if total_tickets < W or total_tickets > 10000000:
-                logger.warning(f"Unrealistic total tickets calculated for {game.name}: {total_tickets}")
+                logger.warning(
+                    f"Unrealistic total tickets calculated for {game.name}: {total_tickets}"
+                )
                 return None
 
             return total_tickets
@@ -126,19 +129,27 @@ class DataProcessor:
         without considering the cost to purchase the ticket. The ROI/profit calculation
         then determines if this EV is worth the ticket price.
         """
-        if (not game.remaining_prize_value or
-            not game.remaining_tickets or
-            game.remaining_tickets <= 0):
-
+        if (
+            not game.remaining_prize_value
+            or not game.remaining_tickets
+            or game.remaining_tickets <= 0
+        ):
             return None
 
         try:
             # Expected value is simply the average prize value per remaining ticket
-            expected_value_absolute = game.remaining_prize_value / game.remaining_tickets
+            expected_value_absolute = (
+                game.remaining_prize_value / game.remaining_tickets
+            )
 
             # Sanity check - EV should be reasonable (greater than $0 and less than total prize pool)
-            if expected_value_absolute < 0 or expected_value_absolute > game.remaining_prize_value:
-                logger.warning(f"Unrealistic EV calculated for {game.name}: ${expected_value_absolute:.4f}")
+            if (
+                expected_value_absolute < 0
+                or expected_value_absolute > game.remaining_prize_value
+            ):
+                logger.warning(
+                    f"Unrealistic EV calculated for {game.name}: ${expected_value_absolute:.4f}"
+                )
                 return None
 
             return expected_value_absolute
@@ -155,14 +166,22 @@ class DataProcessor:
         profitable_games = [g for g in valid_games if g.is_profitable]
 
         summary = {
-            'total_games': len(games),
-            'games_with_data': len(valid_games),
-            'profitable_games': len(profitable_games),
-            'profitable_percentage': (len(profitable_games) / len(valid_games) * 100) if valid_games else 0,
-            'highest_ev_game': max(valid_games, key=lambda g: g.expected_value) if valid_games else None,
-            'lowest_ev_game': min(valid_games, key=lambda g: g.expected_value) if valid_games else None,
-            'average_ev': sum(g.expected_value for g in valid_games) / len(valid_games) if valid_games else 0,
-            'generated_at': self.current_timestamp
+            "total_games": len(games),
+            "games_with_data": len(valid_games),
+            "profitable_games": len(profitable_games),
+            "profitable_percentage": (len(profitable_games) / len(valid_games) * 100)
+            if valid_games
+            else 0,
+            "highest_ev_game": max(valid_games, key=lambda g: g.expected_value)
+            if valid_games
+            else None,
+            "lowest_ev_game": min(valid_games, key=lambda g: g.expected_value)
+            if valid_games
+            else None,
+            "average_ev": sum(g.expected_value for g in valid_games) / len(valid_games)
+            if valid_games
+            else 0,
+            "generated_at": self.current_timestamp,
         }
 
         return summary
@@ -185,15 +204,23 @@ class DataProcessor:
             elif game.expected_value > 10:  # Very high EV might indicate data error
                 warnings.append(f"Very high EV: ${game.expected_value:.2f}")
             elif game.expected_value > 2 and game.ticket_price > 1:
-                warnings.append(f"Unusually high EV compared to ticket price: ${game.expected_value:.2f} vs ${game.ticket_price}")
+                warnings.append(
+                    f"Unusually high EV compared to ticket price: ${game.expected_value:.2f} vs ${game.ticket_price}"
+                )
 
         # Check ticket counts make sense
-        if (game.total_tickets_printed and game.total_winning_tickets and
-            game.total_tickets_printed < game.total_winning_tickets):
+        if (
+            game.total_tickets_printed
+            and game.total_winning_tickets
+            and game.total_tickets_printed < game.total_winning_tickets
+        ):
             warnings.append("Total tickets printed less than winning tickets")
 
-        if (game.remaining_tickets and game.remaining_winning_tickets and
-            game.remaining_tickets < game.remaining_winning_tickets):
+        if (
+            game.remaining_tickets
+            and game.remaining_winning_tickets
+            and game.remaining_tickets < game.remaining_winning_tickets
+        ):
             warnings.append("Remaining tickets less than remaining winning tickets")
 
         return warnings

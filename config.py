@@ -1,6 +1,7 @@
 """
 Configuration settings for Missouri Lottery Analyzer
 """
+
 import os
 from pathlib import Path
 
